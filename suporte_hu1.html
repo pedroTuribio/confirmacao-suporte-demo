@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pedido de suporte técnico (demonstração)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8eef2;--panel:#fff;--ink:#14262b;--muted:#4a5f66;--accent:#0f5c63;--accent-ink:#fff;--mine:#d3ebe8;--auto:#fff3c4;--line:#b9c8ce;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1e;--panel:#16272c;--ink:#e8f1f3;--muted:#a5bbc1;--accent:#5fc4cc;--accent-ink:#06282c;--mine:#1f4a4d;--auto:#4a3f12;--line:#34505a}}
+:root[data-theme="dark"]{--bg:#0e1a1e;--panel:#16272c;--ink:#e8f1f3;--muted:#a5bbc1;--accent:#5fc4cc;--accent-ink:#06282c;--mine:#1f4a4d;--auto:#4a3f12;--line:#34505a}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible",system-ui,Arial,sans-serif;font-size:1.125rem;line-height:1.5}
+main{max-width:34rem;margin:0 auto;padding:1rem}
+h1{font-size:1.4rem;margin:.5rem 0}
+.aviso{background:var(--panel);border:2px solid var(--line);border-radius:.5rem;padding:.75rem 1rem;color:var(--muted);margin:0 0 1rem}
+#conversa{background:var(--panel);border:2px solid var(--line);border-radius:.75rem;padding:1rem;min-height:12rem;display:flex;flex-direction:column;gap:.75rem}
+.msg{max-width:90%;padding:.6rem .85rem;border-radius:.6rem;overflow-wrap:anywhere;white-space:pre-line}
+.minha{align-self:flex-end;background:var(--mine)}
+.auto{align-self:flex-start;background:var(--auto);border:2px solid var(--line)}
+.auto b{display:block}
+.vazio{color:var(--muted);margin:0}
+label{display:block;font-weight:700;margin:1rem 0 .35rem}
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:.5rem;padding:.6rem;min-height:5.5rem;resize:vertical}
+button{margin-top:.75rem;font:inherit;font-weight:700;background:var(--accent);color:var(--accent-ink);border:0;border-radius:.5rem;padding:.7rem 1.4rem;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.erro{color:var(--ink);font-weight:700;margin:.4rem 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Pedido de suporte técnico</h1>
+<p class="aviso">Versão de demonstração com dados fictícios. Não escreva dados pessoais de ninguém.</p>
+
+<label for="texto" style="margin-top:0">Descreva o problema</label>
+<p id="dica" style="margin:0 0 .5rem;color:var(--muted)">Escreva em uma ou duas frases o que está acontecendo e onde. Depois toque em "Enviar pedido".</p>
+<textarea id="texto" aria-describedby="dica erro" placeholder="Escreva aqui. Ex.: o computador da sala 2 não liga a internet"></textarea>
+<p class="erro" id="erro" role="alert"></p>
+<button type="button" id="enviar">Enviar pedido</button>
+
+<section aria-label="Conversa" style="margin-top:1.25rem">
+<div id="conversa" role="log" aria-live="polite" aria-label="Conversa (somente leitura)">
+<p class="vazio" id="vazio">Nenhum pedido enviado ainda.</p>
+</div>
+</section>
+</main>
+
+<script>
+(function(){
+  var conversa=document.getElementById('conversa'),
+      texto=document.getElementById('texto'),
+      erro=document.getElementById('erro'),
+      vazio=document.getElementById('vazio'),
+      usados={};
+  function protocolo(){
+    var p;
+    do{ p='SUP-'+String(Math.floor(Math.random()*9000)+1000); }while(usados[p]);
+    usados[p]=true; return p;
+  }
+  function bolha(cls,html){
+    var d=document.createElement('div'); d.className='msg '+cls; d.innerHTML=html; conversa.appendChild(d); return d;
+  }
+  function enviar(){
+    var t=texto.value.trim();
+    if(!t){ erro.textContent='Escreva o problema antes de enviar o pedido.'; texto.focus(); return; }
+    erro.textContent='';
+    if(vazio){ vazio.remove(); vazio=null; }
+    var m=bolha('minha',''); m.textContent=t;
+    texto.value='';
+    // Confirmação automática: aparece na mesma conversa, antes de qualquer atendente.
+    setTimeout(function(){
+      bolha('auto','<b>Pedido recebido</b>Protocolo: '+protocolo());
+    },400);
+  }
+  document.getElementById('enviar').addEventListener('click',enviar);
+})();
+</script>
+</body>
+</html>
